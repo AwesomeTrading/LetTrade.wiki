@@ -1,6 +1,6 @@
 # LetTrade
 
-[![Documentation](https://img.shields.io/badge/docs-lettrade-708FCC.svg?style=for-the-badge)](https://AwesomeTrading.github.io/lettrade/)
+[![Documentation](https://img.shields.io/badge/docs-lettrade-708FCC.svg?style=for-the-badge)](https://AwesomeTrading.github.io/LetTrade/)
 [![Code Coverage](https://img.shields.io/codecov/c/gh/AwesomeTrading/lettrade.svg?style=for-the-badge)](https://codecov.io/gh/AwesomeTrading/lettrade)
 [![PyPI](https://img.shields.io/pypi/v/lettrade.svg?color=blue&style=for-the-badge)](https://pypi.org/project/lettrade)
 [![PyPI Python Version](https://img.shields.io/pypi/pyversions/lettrade.svg?color=skyblue&style=for-the-badge)](https://pypi.org/project/lettrade)
@@ -8,11 +8,7 @@
 
 A lightweight trading framework compatible with Stock, Forex, Crypto... markets
 
-Inspired by `freqtrade`, `backtrader`, `backtesting.py`...
-
-Let make algo trading simple :)
-
-Find more at [**Documentation**](https://awesometrading.github.io/lettrade/)
+Find more at [**Documentation**](https://AwesomeTrading.github.io/LetTrade/)
 
 ## Installation
 
@@ -48,9 +44,9 @@ class SmaCross(Strategy):
         df["crossunder"] = crossunder(df.ema1, df.ema2)
 
     def next(self, df: DataFeed):
-        if df.crossover[-1]:
+        if df.l.crossover[-1]:
             self.buy(0.1)
-        elif df.crossunder[-1]:
+        elif df.l.crossunder[-1]:
             self.sell(0.1)
 
 lt = let_backtest(
@@ -98,8 +94,33 @@ python -m example.data.yfinance
 
 #### Backtest strategy
 
-```bash exec="true" source="above" result="ansi"
+<!-- ```bash exec="true" source="above" result="ansi" -->
+```bash
 python -m example.strategy.backtest_sma_cross
+```
+
+```text
+# Strategy                <class '__main__.SmaCross'>
+Start                       2023-01-02 00:00:00+00:00
+End                         2023-12-29 21:00:00+00:00
+Duration                            361 days 21:00:00
+Start Balance                                    1000
+Equity [$]                                    1497.29
+PL [$]                                         497.29
+PL [%]                                          49.73
+Buy & Hold PL [%]                                 2.0
+Max. Drawdown [%]                              -33.08
+Avg. Drawdown [%]                               -5.58
+Max. Drawdown Duration              688 days 00:00:00
+Avg. Drawdown Duration               41 days 00:00:00
+
+# Trades                                          248
+Win Rate [%]                                     50.0
+Fee [$]                                         -4.96
+Best Trade [%]                             554.825333
+Worst Trade [%]                           -525.077316
+Profit Factor                                    2.13
+SQN                                              1.78
 ```
 
 ## Live Trading
@@ -107,15 +128,14 @@ python -m example.strategy.backtest_sma_cross
 ### Official
 
 - `MetaTrader`: Support MetaTrader 5 Terminal trading
-- `CCXT`: Support most of cryptocurrency exchange from CCXT library
+- `CCXT`: [WIP] Support most of cryptocurrency exchange from CCXT library
 
 ## Development
 
 Set up conda environment
 
 ```sh
-conda create -y -n LetTrade python=3.10
+conda create -y -n LetTrade python=3.12
 conda activate LetTrade
-conda install -c conda-forge ta-lib
 pip install -r requirements-dev.txt
 ```

@@ -12,6 +12,11 @@ Find more at [**Documentation**](https://AwesomeTrading.github.io/LetTrade/)
 
 ## Installation
 
+> [!WARNING]  
+> LetTrade is under heavy construction, features and functions may be changed.
+>
+> Using Developing version to get latest update.
+
 Stable version
 
 ```sh
@@ -29,7 +34,8 @@ pip install git+https://git@github.com/AwesomeTrading/lettrade.git@main
 ```python
 import talib.abstract as ta
 
-from lettrade.all import DataFeed, Strategy, let_backtest, crossover, crossunder
+from lettrade import indicator as i
+from lettrade.all import DataFeed, ForexBackTestAccount, Strategy, let_backtest
 
 
 class SmaCross(Strategy):
@@ -40,18 +46,22 @@ class SmaCross(Strategy):
         df["ema1"] = ta.EMA(df, timeperiod=self.ema1_period)
         df["ema2"] = ta.EMA(df, timeperiod=self.ema2_period)
 
-        df["crossover"] = crossover(df.ema1, df.ema2)
-        df["crossunder"] = crossunder(df.ema1, df.ema2)
+        df["crossover"] = i.crossover(df.ema1, df.ema2)
+        df["crossunder"] = i.crossunder(df.ema1, df.ema2)
 
     def next(self, df: DataFeed):
         if df.l.crossover[-1]:
-            self.buy(0.1)
+            self.positions_exit()
+            self.buy(size=0.1)
         elif df.l.crossunder[-1]:
-            self.sell(0.1)
+            self.positions_exit()
+            self.sell(size=0.1)
+
 
 lt = let_backtest(
     strategy=SmaCross,
     datas="example/data/data/EURUSD_5m_0_1000.csv",
+    account=ForexBackTestAccount,
 )
 
 lt.run()
@@ -72,7 +82,7 @@ Max. Drawdown [%]                            -33.08
 Avg. Drawdown [%]                             -5.58
 Max. Drawdown Duration            688 days 00:00:00
 Avg. Drawdown Duration             41 days 00:00:00
-                                                   
+
 # Trades                                         34
 Best Trade [%]                               0.0007
 Worst Trade [%]                           -0.000732
@@ -84,7 +94,7 @@ SQN                                            1.78
 
 ### Start a strategy
 
-All example in [`example/`](https://github.com/AwesomeTrading/lettrade/tree/main/example) directory
+More examples can be found in [`example/`](https://github.com/AwesomeTrading/lettrade/tree/main/example)
 
 #### Download data
 
@@ -93,7 +103,6 @@ python -m example.data.yfinance
 ```
 
 #### Backtest strategy
-
 <!-- ```bash exec="true" source="above" result="ansi" -->
 ```bash
 python -m example.strategy.backtest_sma_cross
